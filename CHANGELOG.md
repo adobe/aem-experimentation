@@ -1,3 +1,10 @@
+# [2.1.0](https://github.com/adobe/aem-experimentation/compare/v2.0.0...v2.1.0) (2026-12-07)
+
+
+### Features
+
+* add selectVariant option to pin visitors to an experiment variant ([#74](https://github.com/adobe/aem-experimentation/issues/74)) ([48c453a](https://github.com/adobe/aem-experimentation/commit/48c453acb6e32ca85de4c1e5c4a095575d1ab818))
+
 # [2.0.0](https://github.com/adobe/aem-experimentation/compare/v1.2.2...v2.0.0) (2026-08-19)
 
 
