@@ -215,27 +215,37 @@ test.describe('Page-level experiments', () => {
   });
 
   test('Keeps the random allocation when selectVariant returns no known variant.', async ({ page }) => {
+    const unknownVariantLogs = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'debug' && msg.text().includes('selectVariant returned an unknown variant')) {
+        unknownVariantLogs.push(msg.text());
+      }
+    });
     await page.addInitScript(() => {
       window.SELECT_VARIANT = () => 'unknown';
     });
-    await goToAndRunExperiment(page, '/tests/fixtures/experiments/page-level');
+    // debug logs are only emitted on localhost and preview hosts
+    await goToAndRunExperiment(page, 'http://localhost:3000/tests/fixtures/experiments/page-level');
     expect(await page.locator('main').textContent()).toMatch(/Hello (World|v1|v2)!/);
+    expect(unknownVariantLogs).toHaveLength(1);
     expect(await page.evaluate(() => window.hlx.experiments[0].config.selectedVariant))
       .toMatch(/^(control|challenger-1|challenger-2)$/);
 
     await page.addInitScript(() => {
       window.SELECT_VARIANT = () => undefined;
     });
-    await goToAndRunExperiment(page, '/tests/fixtures/experiments/page-level');
+    await goToAndRunExperiment(page, 'http://localhost:3000/tests/fixtures/experiments/page-level');
     expect(await page.evaluate(() => window.hlx.experiments[0].config.selectedVariant))
       .toMatch(/^(control|challenger-1|challenger-2)$/);
 
     await page.addInitScript(() => {
       window.SELECT_VARIANT = async () => null;
     });
-    await goToAndRunExperiment(page, '/tests/fixtures/experiments/page-level');
+    await goToAndRunExperiment(page, 'http://localhost:3000/tests/fixtures/experiments/page-level');
     expect(await page.evaluate(() => window.hlx.experiments[0].config.selectedVariant))
       .toMatch(/^(control|challenger-1|challenger-2)$/);
+    // empty results are not unknown variants
+    expect(unknownVariantLogs).toHaveLength(1);
   });
 
   test('Query parameter overrides take precedence over selectVariant.', async ({ page }) => {

@@ -841,6 +841,9 @@ async function getExperimentConfig(pluginOptions, metadata, overrides) {
     if (variantNames.includes(pinnedVariant)) {
       config.selectedVariant = pinnedVariant;
     } else {
+      if (pinnedVariant) {
+        debug('selectVariant returned an unknown variant, keeping the random allocation:', pinnedVariant, variantNames);
+      }
       // eslint-disable-next-line import/extensions
       const { ued } = await import('./ued.js');
       const decision = ued.evaluateDecisionPolicy(toDecisionPolicy(config), {});
