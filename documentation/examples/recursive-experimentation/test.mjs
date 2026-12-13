@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {evolve, experimentEffect, experimentScore, experimentDemo} from "./optimizer.mjs";
+const first=experimentDemo();
+const second=experimentDemo();
+assert.deepEqual(first,second);
+assert.ok(first.recommended);
+assert.ok(first.approvalRequired);
+assert.ok(first.holdout.candidate>first.holdout.baseline);
+assert.ok(first.evaluations<=60);
+assert.equal(first.history.length,first.evaluations);
+assert.equal(experimentEffect({controlN:20,controlSuccess:2,variantN:20,variantSuccess:5}),null);
+assert.equal(experimentScore({cta:1},[{group:"x",id:"a",kind:"cta",accessible:false,brandApproved:true}]),0);
+const rejected=evolve({baseline:{x:0},train:[0],holdout:[0],score:p=>p.x,operators:[{name:"invalid",apply:()=>({x:9})}],guard:p=>p.x<=1,iterations:3,budget:2});
+assert.equal(rejected.recommended,false);
+assert.equal(rejected.evaluations,2);
+assert.ok(rejected.history.every(x=>x.reason==="constraint"));
+console.log("All checks passed");
